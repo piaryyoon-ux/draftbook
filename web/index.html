@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Draftbook — Fearless draft cockpit for League of Legends coaches</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">DB</span>
+    <div>
+      <h1>Draftbook</h1>
+      <p class="tag">Fearless draft cockpit — built for pre-match prep, not spreadsheets</p>
+    </div>
+  </div>
+  <div class="meta" id="dataMeta">loading data…</div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="room">Draft room</button>
+  <button class="tab" data-tab="board">Opponent board</button>
+  <button class="tab" data-tab="fearless">Fearless lab</button>
+  <button class="tab" data-tab="method">Method</button>
+</nav>
+
+<main>
+  <!-- ============ DRAFT ROOM ============ -->
+  <section class="panel active" id="tab-room">
+    <div class="controls">
+      <label>Our team
+        <select id="ourTeam"></select>
+      </label>
+      <label>Opponent
+        <select id="oppTeam"></select>
+      </label>
+      <label>Our side
+        <select id="ourSide">
+          <option value="blue">Blue</option>
+          <option value="red">Red</option>
+        </select>
+      </label>
+      <label>Game
+        <select id="gameNumber">
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        </select>
+      </label>
+      <label>Data scope
+        <select id="scopeSel">
+          <option value="all">All events (2025–2026)</option>
+          <option value="season_2026">2026 season only</option>
+        </select>
+      </label>
+      <button class="ghost" id="resetSeries">Reset series</button>
+    </div>
+
+    <div class="room">
+      <div class="boardWrap">
+        <div class="boardHead">
+          <h2>Draft board</h2>
+          <div class="legend">
+            <span class="chip our">our team</span>
+            <span class="chip opp">opponent</span>
+            <span class="chip locked">used in series</span>
+          </div>
+        </div>
+        <div id="board" class="board"></div>
+        <p class="hint">Click an empty slot to draft. Champions already used earlier in the series stay locked —
+          that is the fearless rule this dataset was played under.</p>
+      </div>
+
+      <aside class="rail">
+        <div class="card prob">
+          <div class="cardHead">
+            <h3>Draft win probability</h3>
+            <span class="badge" id="probBadge">model</span>
+          </div>
+          <div class="probBar"><div class="probFill" id="probFill"></div></div>
+          <div class="probRow"><strong id="probValue">50.0%</strong><span id="probNote">draft only</span></div>
+          <div class="scoreLine" id="scoreLine"></div>
+        </div>
+
+        <div class="card">
+          <div class="cardHead"><h3>Opponent read</h3><span class="sample" id="oppSample"></span></div>
+          <div id="oppRead" class="readList"></div>
+        </div>
+
+        <div class="card">
+          <div class="cardHead"><h3>Series pool</h3><span class="sample" id="poolCount"></span></div>
+          <div id="pool" class="pool"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ OPPONENT BOARD ============ -->
+  <section class="panel" id="tab-board">
+    <div class="controls">
+      <label>Team
+        <select id="boardTeam"></select>
+      </label>
+      <label>Data scope
+        <select id="boardScope">
+          <option value="all">All events (2025–2026)</option>
+          <option value="season_2026">2026 season only</option>
+        </select>
+      </label>
+      <span class="sample" id="boardSample"></span>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Signals</h3>
+        <div id="boardSide" class="statGrid"></div>
+      </div>
+      <div class="card">
+        <h3>Fearless erosion</h3>
+        <p class="sub">Share of this team's picks that come from their own season top-10 comfort pool.</p>
+        <div id="boardErosion" class="bars"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Most-picked champions</h3>
+        <table class="table" id="boardPicks"></table>
+      </div>
+      <div class="card">
+        <h3>Bans against them — does it work?</h3>
+        <p class="sub">Win rate while the champion is banned vs. while it is available to them.</p>
+        <table class="table" id="boardBans"></table>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>First-pick tendency</h3>
+        <table class="table" id="boardFirst"></table>
+      </div>
+      <div class="card">
+        <h3>Pocket picks (Game 3+ only)</h3>
+        <p class="sub">Champions this team has never touched in Games 1–2 — the pool-shrink surprises.</p>
+        <div id="boardPocket" class="pool"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Pick profile by game number</h3>
+      <p class="sub">How the draft plan changes once comfort champions are gone.</p>
+      <div id="boardByNumber" class="numberCols"></div>
+    </div>
+  </section>
+
+  <!-- ============ FEARLESS LAB ============ -->
+  <section class="panel" id="tab-fearless">
+    <div class="card hero">
+      <h2>Every series in this dataset is fearless</h2>
+      <p id="fearlessHeadline" class="lead"></p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Champion pool pressure by game</h3>
+        <table class="table" id="leagueTable"></table>
+      </div>
+      <div class="card">
+        <h3>Comfort pool survival</h3>
+        <p class="sub">Average share of picks coming from the team's own season top-10, by game number.</p>
+        <div id="leagueErosion" class="bars"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Repeat-pick audit per event</h3>
+      <p class="sub">A champion picked twice inside one series would show up here. None does.</p>
+      <table class="table" id="eventTable"></table>
+    </div>
+  </section>
+
+  <!-- ============ METHOD ============ -->
+  <section class="panel" id="tab-method">
+    <div class="card prose" id="methodBody"></div>
+  </section>
+</main>
+
+<div class="picker" id="picker" hidden>
+  <div class="pickerBox">
+    <div class="pickerHead">
+      <h3 id="pickerTitle">Draft a champion</h3>
+      <button class="ghost" id="pickerClose">Close</button>
+    </div>
+    <input id="pickerSearch" placeholder="Filter champions…" autocomplete="off" />
+    <div id="pickerList" class="pickerList"></div>
+  </div>
+</div>
+
+<footer>
+  <span>Data: GRID official esports data, Sky's The Limit 2026 hackathon starter. Aggregates only —
+  raw match data is licensed and never redistributed here.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

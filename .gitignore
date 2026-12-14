@@ -1,0 +1,19 @@
+# Sky's The Limit 2026 hackathon data: licensed, must not be committed
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.jsonl.gz
+# Decompressed copies or extracts built from the data
+data/derived/
+*.parquet
+*.sqlite
+*.duckdb
+*.csv.bak
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
