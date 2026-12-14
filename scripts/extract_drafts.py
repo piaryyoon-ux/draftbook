@@ -82,8 +82,9 @@ def extract_series(path: str) -> dict[str, dict[int, dict]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=os.environ.get(
-        "STL_DATA_DIR", os.path.join(os.path.dirname(__file__),
-                                     "stl-hackathon-2026-grid-starter")))
+        "STL_DATA_DIR",
+        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     "..", "stl-hackathon-2026-grid-starter")))
     ap.add_argument("--out", default="data/derived/drafts.jsonl.gz")
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
