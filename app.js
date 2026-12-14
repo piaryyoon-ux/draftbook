@@ -84,6 +84,7 @@ async function boot() {
   $('#ourSide').onchange = (e) => { state.ourSide = e.target.value; renderRoom(); };
   $('#gameNumber').onchange = (e) => { archiveDraft(); state.game = Number(e.target.value); state.draft = []; renderRoom(); };
   $('#scopeSel').onchange = (e) => { state.scope = e.target.value; renderRoom(); };
+  $('#autoFill').onclick = () => autoFill();
   $('#resetSeries').onclick = () => { state.series = []; state.draft = []; state.game = 1; $('#gameNumber').value = '1'; renderRoom(); };
   boardSel.onchange = () => { $('#boardTeam').value = boardSel.value; renderBoard(); };
   $('#boardScope').onchange = () => renderBoard();
@@ -135,6 +136,19 @@ function draftProbability() {
   const sideCoef = state.data.model.side_coefficient;
   score += state.ourSide === 'blue' ? sideCoef : -sideCoef;
   return { score, p: sigmoid(score), contrib };
+}
+
+function autoFill() {
+  for (let i = 0; i < ORDER.length; i++) {
+    if (state.draft[i]) continue;
+    const [side, type] = ORDER[i];
+    const who = side === sideOf('our') ? 'our' : 'opp';
+    const team = who === 'our' ? teamById(state.ourId) : teamById(state.oppId);
+    const taken = new Set([...state.draft.filter(Boolean).map((a) => a.champion), ...usedInSeries().keys()]);
+    const pick = candidateList(who, team, type).find((c) => !taken.has(c.name));
+    state.draft[i] = { champion: pick ? pick.name : '—', who, type, side };
+  }
+  renderRoom();
 }
 
 /* ------------------------------------------------------------ the room */
