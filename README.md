@@ -7,7 +7,7 @@ the shrinking pool leaves them in Game 3, 4 and 5 — with the sample size behin
 Built for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 2 (LoL: Macro Scouting & Draft
 Management System), following the *Modular Draft Organizer supporting Fearless Draft rules* blueprint.
 
-![tabs](docs/draftbook-tabs.png)
+![draft room](docs/draft-room.png)
 
 ## The problem this removes
 

@@ -100,7 +100,7 @@ select{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padd
 .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
 .stat .v{font-size:20px;font-weight:650;margin-top:2px}
 .bars{display:grid;gap:8px}
-.bar{display:grid;grid-template-columns:74px 1fr 52px;gap:10px;align-items:center;font-size:12.5px}
+.bar{display:grid;grid-template-columns:64px 1fr 110px;gap:10px;align-items:center;font-size:12.5px}
 .barTrack{height:10px;background:#0e1624;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .barFill{height:100%;background:linear-gradient(90deg,#3ea6ff,#7c5cff)}
 .bar .val{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
