@@ -29,10 +29,9 @@ Draftbook puts those three in one screen:
 ## What is in the box
 
 ```
-web/                       static front end (no build step, no CDN)
-  index.html               four screens: draft room, opponent board, fearless lab, method
-  app.js                   draft engine, picker, probability, tables
-  styles.css               coach-console styling
+index.html                 four screens: draft room, opponent board, fearless lab, method
+app.js                     draft engine, picker, probability, tables
+styles.css                 coach-console styling
 scripts/
   extract_drafts.py        streams the GRID feeds → ordered draft per game (+ result)
   build_artifacts.py       aggregates + logistic model → artifacts/aggregates.json
@@ -61,11 +60,11 @@ python scripts/build_artifacts.py
 
 # 3. open the app
 python -m http.server 8000
-# → http://localhost:8000/web/
+# → http://localhost:8000/
 ```
 
 The committed `artifacts/aggregates.json` means **the demo runs with no data download at all** — opening
-`web/index.html` behind any static server is enough.
+`index.html` behind any static server is enough. Live demo: <https://piaryyoon-ux.github.io/draftbook/>
 
 ## Numbers in this build
 

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const DATA_URL = '../artifacts/aggregates.json';
+const DATA_URL = './artifacts/aggregates.json';
 
 /* Official LoL draft order. blue/red are sides, ban/pick the action. */
 const ORDER = [
