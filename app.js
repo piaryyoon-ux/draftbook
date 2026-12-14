@@ -40,6 +40,11 @@ const el = (tag, cls, txt) => {
   return n;
 };
 const pct = (v, digits = 0) => (v === null || v === undefined ? '–' : (v * 100).toFixed(digits) + '%');
+const signed = (v, digits = 0) => {
+  if (v === null || v === undefined) return '–';
+  if (Math.abs(v) < 0.005) return '0%';
+  return (v > 0 ? '+' : '') + (v * 100).toFixed(digits) + '%';
+};
 const sigmoid = (x) => 1 / (1 + Math.exp(-x));
 
 /* ---------------------------------------------------------------- data */
@@ -222,7 +227,7 @@ function renderOppRead(opp) {
       `Ban ${banTarget.champion}?`,
       `They face it ${banTarget.count} times. Win rate while banned ${pct(banTarget.win_rate_when_banned)} ` +
       `vs ${pct(banTarget.win_rate_when_available)} when available ` +
-      `(${banTarget.games_when_available} games) — Δ ${banTarget.delta >= 0 ? '+' : ''}${pct(banTarget.delta)}.`,
+      `(${banTarget.games_when_available} games) — Δ ${signed(banTarget.delta)}.`,
       'rec'));
   }
 
@@ -239,10 +244,13 @@ function renderOppRead(opp) {
   // 4. game-number shift
   const g1 = opp.by_game_number['1'], g3 = opp.by_game_number['3'];
   if (g1 && g3) {
+    const drop = g1.win_rate - g3.win_rate;
     box.append(readCard(
-      `Game 3 is their weak point`,
+      drop > 0.02 ? 'Game 3 is their weak point' : 'They hold their level in Game 3',
       `Win rate ${pct(g1.win_rate)} in Game 1 → ${pct(g3.win_rate)} in Game 3 (${g3.games} games). ` +
-      `Pool shrink hits their comfort picks first.`,
+      (drop > 0.02
+        ? 'The pool shrink costs them before it costs us — plan the ban phase for Game 3.'
+        : 'Shrinking the pool does not by itself knock them down; the ban edge has to come from their pick list.'),
       ''));
   }
 
@@ -270,7 +278,8 @@ function renderPool() {
   const all = [...archived, ...current];
   const games = new Set(all.map((a) => a.game));
   const names = [...new Set(all.map((a) => a.champion))].sort();
-  $('#poolCount').textContent = `${names.length} champions used across ${games.size} game(s)`;
+  $('#poolCount').textContent =
+    `${names.length} champion${names.length === 1 ? '' : 's'} used across ${games.size} game${games.size === 1 ? '' : 's'}`;
   if (!names.length) { box.append(el('span', 'mini', 'Nothing used yet — Game 1 pool is full.')); return; }
   for (const n of names) box.append(el('span', 'pill locked', n));
 }
@@ -379,8 +388,10 @@ function renderBoard() {
 
   const stats = $('#boardSide');
   stats.innerHTML = '';
+  const topPick = t.champions_picked[0];
   const cells = [
-    ['First-pick share', pct(t.first_pick_share)],
+    ['Champions used', t.champions_picked.length],
+    ['Top pick share', topPick ? `${pct(topPick.pick_rate)} ${topPick.champion}` : '–'],
     ['Blue side', `${t.by_side.blue ? pct(t.by_side.blue.win_rate) : '–'} (${t.by_side.blue ? t.by_side.blue.games : 0}g)`],
     ['Red side', `${t.by_side.red ? pct(t.by_side.red.win_rate) : '–'} (${t.by_side.red ? t.by_side.red.games : 0}g)`],
     ['Game 1', t.by_game_number['1'] ? pct(t.by_game_number['1'].win_rate) : '–'],
@@ -411,7 +422,7 @@ function renderBoard() {
   table($('#boardBans'), ['Champion', 'Banned', 'WR banned', 'WR available', 'Delta'],
     t.bans_against.filter((b) => b.count >= 3).slice(0, 14).map((b) => [
       b.champion, b.count, pct(b.win_rate_when_banned), pct(b.win_rate_when_available),
-      b.delta === null ? '–' : `${b.delta >= 0 ? '+' : ''}${pct(b.delta)}`,
+      b.delta === null ? '–' : signed(b.delta),
     ]));
 
   table($('#boardFirst'), ['Champion', 'Times', 'Share'],
@@ -481,11 +492,13 @@ function renderFearless() {
     `does shrink, so the organizer models the series — not a single draft.`;
 
   const league = state.data.league_summary;
+  const totalSeries = meta.series;
   const rows = Object.keys(league).sort((a, b) => Number(a) - Number(b)).map((g) => {
     const d = league[g];
-    return [`Game ${g}`, d.games, d.series, d.distinct_champions, d.top_champions.slice(0, 3).map((c) => c.champion).join(', ')];
+    return [`Game ${g}`, d.games, pct(d.series / totalSeries), d.distinct_champions,
+      d.top_champions.slice(0, 3).map((c) => c.champion).join(', ')];
   });
-  table($('#leagueTable'), ['Game', 'Games', 'Series', 'Distinct champs', 'Most picked'], rows);
+  table($('#leagueTable'), ['Game', 'Games', 'Series reaching', 'Distinct champs', 'Most picked'], rows);
 
   // league-wide comfort survival (average across teams)
   const erosion = $('#leagueErosion');
