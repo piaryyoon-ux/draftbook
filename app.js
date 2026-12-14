@@ -302,15 +302,18 @@ function closePicker() {
 }
 
 /* Score a champion for the open slot: opponent tendency first, then global presence. */
-function candidateList(who, team) {
+function candidateList(who, team, type) {
   const used = usedInSeries();
   const inGame = new Set(state.draft.filter(Boolean).map((a) => a.champion));
   const champs = championStats();
   const bucket = state.game === 1 ? 'g1' : state.game === 2 ? 'g2' : state.game === 3 ? 'g3' : 'g4plus';
   const teamPicks = new Map();
-  for (const c of (team ? team.champions_picked : [])) teamPicks.set(c.champion, c);
+  if (team) {
+    const source = type === 'ban' ? team.bans_made : team.champions_picked;
+    for (const c of source) teamPicks.set(c.champion, { ...c, count: c.count });
+  }
   const pos = new Map();
-  if (team) for (const c of (team.position_picks[bucket] || [])) pos.set(c.champion, c);
+  if (team && type === 'pick') for (const c of (team.position_picks[bucket] || [])) pos.set(c.champion, c);
 
   const out = [];
   for (const [name, stat] of champs) {
@@ -321,7 +324,7 @@ function candidateList(who, team) {
       name,
       locked: used.has(name) || inGame.has(name),
       tendency,
-      meta: `${bpshort(stat)}${tp ? ` · ${tp.count}× for them` : ''}${bp ? ` · ${bp.count}× in G${state.game}` : ''}`,
+      meta: `${bpshort(stat)}${tp ? ` · ${tp.count}× ${type === 'ban' ? 'banned by them' : 'for them'}` : ''}${bp ? ` · ${bp.count}× in G${state.game}` : ''}`,
       count: tp ? tp.count : 0,
     });
   }
@@ -342,12 +345,12 @@ function drawPickerList() {
   const q = $('#pickerSearch').value.trim().toLowerCase();
   const list = $('#pickerList');
   list.innerHTML = '';
-  const items = candidateList(who, team).filter((c) => !q || c.name.toLowerCase().includes(q));
+  const items = candidateList(who, team, type).filter((c) => !q || c.name.toLowerCase().includes(q));
   const head = el('div', 'mini');
   head.style.gridColumn = '1/-1';
-  head.textContent = who === 'opp'
-    ? `Sorted by ${team.name}'s own tendency — the coach picks what they actually draft, we answer.`
-    : `Sorted by our read: ${team.name} comfort first, then league presence.`;
+  head.textContent = type === 'ban'
+    ? `Sorted by what ${team.name} actually bans — the ban we expect them to make, not a guess.`
+    : `Sorted by ${team.name}'s own pick tendency in Game ${state.game}, then league presence.`;
   list.append(head);
   for (const c of items.slice(0, 80)) {
     const b = el('button', 'pickBtn');
