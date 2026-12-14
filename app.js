@@ -215,7 +215,7 @@ function renderOppRead(opp) {
   }
 
   // 2. ban target that historically hurt them
-  const banTarget = [...opp.bans_against].filter((b) => b.delta !== null && b.delta > 0 && b.count >= 5)
+  const banTarget = [...opp.bans_against].filter((b) => b.delta !== null && b.delta > 0 && b.count >= 10 && b.games_when_available >= 20)
     .sort((a, b) => b.delta - a.delta)[0];
   if (banTarget) {
     box.append(readCard(
