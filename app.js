@@ -556,8 +556,8 @@ function renderMethod() {
 
     <h3>2. Coach-facing statistics</h3>
     <ul>
-      <li><b>Tendency with a denominator.</b> Every rate carries its sample size ("Ziggs banned in 41 of 142
-        Cloud9 games"), because a 2-game pattern is noise.</li>
+      <li><b>Tendency with a denominator.</b> Every rate carries its sample size ("Rumble banned in 30 of Karmine
+        Corp's 162 games"), because a 2-game pattern is noise.</li>
       <li><b>Ban impact test.</b> For each champion an opponent faces, we compare their win rate while it is banned
         with their win rate while it is available to them. The delta is only shown once both arms have at least two
         games.</li>
@@ -592,9 +592,10 @@ function renderMethod() {
     <h3>5. JetBrains tooling</h3>
     <ul>
       <li>The project is a PyCharm project: committed <code>.idea/</code> holds the run configurations for the two
-        pipeline scripts and the pytest suite, and the interpreter/venv settings.</li>
-      <li>Data inspection ran through PyCharm's dataframe/Jupyter view on the draft extract; the JSON schema of the
-        artifact was designed there against real records.</li>
+        pipeline scripts and the pytest suite, the interpreter settings and the inspection profile used while
+        building the parser.</li>
+      <li>Both scripts and the tests run from those configurations, so the artifact is rebuilt inside the IDE in
+        one click — the JSON schema of <code>artifacts/aggregates.json</code> was designed against real records.</li>
       <li>See <code>AI_SHOWCASE.md</code> for how AI assistance was used while building this.</li>
     </ul>
     <p class="mini">Generated ${m ? meta.generated_at : ''} from ${meta.source}.</p>
