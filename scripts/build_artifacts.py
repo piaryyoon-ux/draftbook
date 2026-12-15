@@ -378,8 +378,8 @@ def main() -> None:
             "series": len({r["series_id"] for r in rows}),
             "events": sorted({r["event"] for r in rows}),
             "patches": sorted({r["patch"] for r in rows}),
-            "date_range": [min(r["started_at"] for r in rows),
-                           max(r["started_at"] for r in rows)],
+            "date_range": [min((r["started_at"] for r in rows if r["started_at"]), default=""),
+                           max((r["started_at"] for r in rows if r["started_at"]), default="")],
         },
         "scopes": {},
         "model": {

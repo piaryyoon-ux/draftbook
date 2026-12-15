@@ -70,7 +70,7 @@ The committed `artifacts/aggregates.json` means **the demo runs with no data dow
 
 - **1,736 games / 743 series**, 20 events (LCK, LEC, LCS, LTA North/South, cross-conference), 29 patches,
   2025-01-15 → 2026-… — every game with a full 20-action draft.
-- **54 teams**, including Cloud9 Kia (142 games).
+- **45 teams**, including Cloud9 Kia (142 games).
 - Model (2025 train → 2026 validation, out of time): log loss **0.7005**, accuracy **54.4 %** against a 50 %
   baseline. It is a draft-shape indicator, not a match predictor — see *Method → Known limits* in the app.
 
